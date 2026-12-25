@@ -7,6 +7,18 @@
 - Load a record together with its owner: "order 7 of this customer", not "order 7". Someone else's record answers 404.
 - Role, price, discount, owner and status never come from the browser. The browser sends which items and how many. The server looks up the rest.
 
+**Reaching it through someone else**
+
+Checks on single requests miss this: every step is allowed, and together they give a power the role must not have. A clerk who may not enter grades creates a teacher account, sees its first password, gives that teacher a course, and enters the grades.
+
+- Before writing the access checks, list the actions that matter most: entering or releasing results, moving money, approving, reading private data, changing roles. Put them in `docs/BUILD.md` in a table: action, who may do it, every other way in, and what closes it.
+- Look for these ways in, for every role that may not do the action itself: creating an account that may, seeing or resetting such an account's password, changing its email or phone, signing in as it, giving a record to another person or to oneself, adding oneself to a group, changing a setting the check depends on, importing a file, approving one's own request, and editing the records a result is worked out from.
+- Whoever can create, reset or take over an account holds every power of that account. So a role manages only accounts whose powers it already has. The same goes for handing out ownership of a record.
+- The person who prepares something important is not the one who approves it.
+- An approval carries a fingerprint of what the approver saw. If the content changed since, refuse it. A missing fingerprint is refused too.
+- When a result is released or a payment is closed, lock the records it was worked out from as well, or log the change and show it to the person who approved.
+- Close a way in at its first step, on the server. If the business needs that step, give it to the higher role or ask for its approval. If the user must choose, ask. Do not only write the hole down in a document.
+
 **Logging in**
 - Hash passwords with Argon2id, scrypt or bcrypt, using a maintained library. Allow long passwords.
 - Sessions in cookies with HttpOnly, SameSite=Lax and Secure outside localhost. A new session id after login, and a logout that ends it on the server.
@@ -64,7 +76,7 @@ Describe the actors and the attacks for this system. Use the seeded test account
 - `expect_missing` lists text that must not be in the answer, and `expect_text` text that must be. Use them when a wrong price would still answer 200.
 - `parallel: 10` sends the same request ten times at once, and `max_ok: 1` says how many may succeed.
 
-Write a check for each of these that exists in the system: every role against every other role's pages and actions, every record type read and changed by a stranger, a changed price, role or owner in the body, bad quantities, a skipped or repeated step, a double submit, and the last item taken twice. Give every actor at least one check that must succeed. Otherwise a login that fails looks like perfect security.
+Write a check for each of these that exists in the system: every role against every other role's pages and actions, every record type read and changed by a stranger, a changed price, role or owner in the body, bad quantities, a skipped or repeated step, a double submit, and the last item taken twice. From the table of ways in, write one check for each step that must be closed, and one test that walks the whole chain and shows that it stops. Give every actor at least one check that must succeed. Otherwise a login that fails looks like perfect security.
 
 The tool adds its own checks: headers, cookie flags, files that must not be public, foreign origins, broken JSON, and the limit on wrong passwords.
 
@@ -78,5 +90,6 @@ You did not build this. Read the routes and the code behind them, and look for:
 5. Errors that are swallowed, so that a failure looks like success.
 6. Secrets, test accounts or debug routes that would reach production.
 7. A claim in the documents that the code does not support.
+8. A chain of allowed steps that gives a role a power it must not have. Take each action that matters most, and for each role that may not do it, try to reach it through accounts, passwords, ownership, settings, imports or approvals. Name every chain you tried, also those that stop.
 
 Report at most ten findings, worst first, each with file and line and the request that shows it. Leave out style.

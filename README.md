@@ -33,7 +33,9 @@ It drew each student's attendance as a logic signal, high for present and low fo
 | Hostile requests, run by me afterwards | 114 tried, 0 got through |
 | 200 people at once, on my own computer | 0 errors, 95 of 100 requests within 16 ms |
 
-**What it got wrong:** it guessed how grades are split, 50 and 50. Ours are 40, 10 and 50. I corrected that afterwards, in a second session without the skill, and widened a table that was cut off. The screens, the 114 requests and the load numbers are from after that. The skill now asks for such rules before it builds, and I have not repeated the whole build since. Its steps for putting the system on a Linux server have not been tried.
+**What it got wrong:** it guessed how grades are split, 50 and 50. Ours are 40, 10 and 50. I corrected that afterwards, in a second session without the skill, and widened a table that was cut off. The screens, the 114 requests and the load numbers are from after that. The skill now asks for such rules before it builds, and I have not repeated the whole build since. **What 114 requests missed:** the coordinator may not enter grades, but could create a teacher account, see its password, give it a course and enter grades as that teacher. Each step was allowed. It is closed now, and the skill lists such detours before it writes any code. I checked that planning step on two new systems, a payroll and a pharmacy, and both plans closed this route.
+
+The skill's steps for putting the system on a Linux server have not been tried.
 
 This is one build with one model. The names in the pictures are invented.
 
@@ -61,9 +63,10 @@ Then write what you want: "build me a clinic booking system".
 1. **Asks** one round of questions: people, load, scope, money, rules, budget, look.
 2. **Decides** the language, database and architecture from your answers, and writes down why. It takes the smallest setup that carries your numbers.
 3. **Designs** a name style, colors and a logo before any screen, and avoids the usual generated look.
-4. **Builds** in slices, with tests for the rules of your business.
+4. **Builds** in slices, with tests for the rules of your business. Before the first access check it lists every indirect way to the actions that matter most, and what closes each one.
 5. **Proves** it: sends hostile requests, puts it under load, looks at the screens, and has a second agent review the code.
 6. **Hands over** a report: how to run it, what was tested, which server to rent, how to back up, and what is not finished.
+7. **Explains** the system in its own README: the architecture with diagrams, one request followed step by step, the data, the rules, and where each part lives in the code.
 
 ## Good to know
 

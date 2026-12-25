@@ -1,6 +1,6 @@
 ---
 name: topout
-description: Builds a complete, running system from one sentence such as "build me a restaurant system", "make a clinic booking app" or "سويلي نظام مطعم". Asks a short round of questions, chooses the language, database and architecture from the answers, designs a brand and logo, builds and tests it, attacks it, load tests it, and hands over a report with the server spec. Use when the user wants a whole new system, app or website with a backend and has not already fixed the design. Not for small changes to existing code.
+description: Builds a complete, running system from one sentence such as "build me a restaurant system", "make a clinic booking app" or "سويلي نظام مطعم". Asks a short round of questions, chooses the language, database and architecture from the answers, designs a brand and logo, builds and tests it, attacks it, load tests it, hands over a report with the server spec, and writes a README that explains exactly how the system works. Use when the user wants a whole new system, app or website with a backend and has not already fixed the design. Not for small changes to existing code.
 ---
 
 # topout
@@ -31,7 +31,7 @@ If people will see screens, read `references/design.md` and make the brand and t
 
 ## 4. Build
 
-Read `references/security.md` first: its rules shape the code, they are not a pass at the end.
+Read `references/security.md` first: its rules shape the code, they are not a pass at the end. Write its table of ways in before the first access check.
 
 - Build one thin slice through everything first, such as log in, create one real record and see it. Run it. Then add the rest slice by slice.
 - After each slice run the tests. Test the rules of the business, such as totals, stock, opening hours and who may do what, not that a button exists.
@@ -49,13 +49,18 @@ All three commands are in `scripts/prove.py` in this skill's folder. Run it with
 3. **Look:** `prove.py look <folder with the frontend>`, then open the main screens at 1280 and 390 wide, take screenshots if you can, and look at them. Check the widest table with real rows: no column may be cut off.
 4. **Fresh eyes:** give one subagent the list in `references/security.md` under "For the reviewer", the project path and nothing about how you built it. If there are no subagents, do it yourself after rereading the code.
 
-Fix what fails and run that check again. Do not weaken a check to make it pass. After three failed tries on the same problem, stop and report it as open.
+Fix what fails and run that check again. Do not weaken a check to make it pass. A hole you find later, even while writing the documents, sends you back here: close it and test it, or ask the user if closing it takes a power away from someone. After three failed tries on the same problem, stop and report it as open.
 
 ## 6. Hand over
 
-Read `references/handover.md` and write `docs/HANDOVER.md`. Leave the system running and give the user the address and the test accounts.
+Write two files with different jobs:
 
-Your last message says, in this order: what works and where to open it, what is not finished or not proven, and what only the user can do. Never say "secure" or "ready for production" as a verdict. Say what was tried and what happened.
+1. Read `references/handover.md` and write `docs/HANDOVER.md`: how to operate the system.
+2. Read `references/readme.md` and write `README.md` in the root of the project: how the system works inside, its architecture and every part of it. Do this last, from the finished code, and check it against the code.
+
+Leave the system running and give the user the address and the test accounts.
+
+Your last message says, in this order: what works and where to open it, how it works in three or four sentences with a link to the README, what is not finished or not proven, and what only the user can do. Never say "secure" or "ready for production" as a verdict. Say what was tried and what happened.
 
 ## Spend tokens where they count
 
@@ -63,4 +68,4 @@ Your last message says, in this order: what works and where to open it, what is 
 - Read files once. Do not reread what you just wrote.
 - Send long command output to a file and read the end of it.
 - Do not paste code or whole documents into the chat.
-- Small systems get short documents. If `docs/` takes longer to read than the main code, cut it.
+- Small systems get short documents. If `docs/` takes longer to read than the main code, cut it. The README is the one place for full detail.
