@@ -1,0 +1,13 @@
+{
+  "name": "topout",
+  "owner": {
+    "name": "smhndz"
+  },
+  "plugins": [
+    {
+      "name": "topout",
+      "source": "./",
+      "description": "Describe a system in one sentence. Your agent asks a few questions, picks the stack, designs the brand, builds it, attacks it, load tests it and hands over the server spec."
+    }
+  ]
+}

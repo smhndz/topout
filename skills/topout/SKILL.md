@@ -1,0 +1,66 @@
+---
+name: topout
+description: Builds a complete, running system from one sentence such as "build me a restaurant system", "make a clinic booking app" or "سويلي نظام مطعم". Asks a short round of questions, chooses the language, database and architecture from the answers, designs a brand and logo, builds and tests it, attacks it, load tests it, and hands over a report with the server spec. Use when the user wants a whole new system, app or website with a backend and has not already fixed the design. Not for small changes to existing code.
+---
+
+# topout
+
+The user gives an idea, not a specification. You ask what only they know, decide the rest, build it, and then prove with real requests that it holds.
+
+Write to the user in their language, in plain words. They may not be a programmer.
+
+Work through the phases in order. Read each reference file only when its phase starts. `docs/BUILD.md` in the project holds the answers, the decisions and which phase is done. Update it at the end of each phase, and when you start, look for it and continue from there.
+
+## 1. Ask
+
+Read `references/questions.md`. Ask one round, eight questions at most, each with a recommended answer. Then stop and wait. If the user says "you decide", take the recommended answers and list them.
+
+After this round, do not ask again unless something would cost money, publish something, or delete the user's data.
+
+## 2. Decide
+
+Read `references/stack.md`. Turn the answers into numbers, pick the size, then choose the language, database and architecture. Write each choice in `docs/BUILD.md` with the answer that led to it and what would make you change it.
+
+Choose the smallest thing that carries the numbers. A cache, a queue or a second service needs a reason in the numbers. "It scales" is not one.
+
+Tell the user the plan in at most ten lines and go on without waiting.
+
+## 3. Brand
+
+If people will see screens, read `references/design.md` and make the brand and the logo before any screen. If the user asked for motion, also read `references/motion.md`.
+
+## 4. Build
+
+Read `references/security.md` first: its rules shape the code, they are not a pass at the end.
+
+- Build one thin slice through everything first, such as log in, create one real record and see it. Run it. Then add the rest slice by slice.
+- After each slice run the tests. Test the rules of the business, such as totals, stock, opening hours and who may do what, not that a button exists.
+- Rules the owner may change, such as limits, percentages and fees, live on a settings screen for the right role, not in the code. A result that was already released or paid keeps the rules it was made with.
+- Pin dependency versions from what the package manager really installs. Never write a version from memory.
+- Seed realistic data, with one account per role. Keep seed passwords out of production.
+- Every screen has its empty, loading and error state.
+
+## 5. Prove
+
+All three commands are in `scripts/prove.py` in this skill's folder. Run it with `python3`, or `python` or `py` on Windows. Run the app the way it will run in production, not in development mode.
+
+1. **Attack:** write `docs/attack.json` as described in `references/security.md`, then `prove.py attack docs/attack.json`.
+2. **Load:** `prove.py load docs/attack.json --users <peak from the answers> --pid <server process>`. Then again with twice the users.
+3. **Look:** `prove.py look <folder with the frontend>`, then open the main screens at 1280 and 390 wide, take screenshots if you can, and look at them. Check the widest table with real rows: no column may be cut off.
+4. **Fresh eyes:** give one subagent the list in `references/security.md` under "For the reviewer", the project path and nothing about how you built it. If there are no subagents, do it yourself after rereading the code.
+
+Fix what fails and run that check again. Do not weaken a check to make it pass. After three failed tries on the same problem, stop and report it as open.
+
+## 6. Hand over
+
+Read `references/handover.md` and write `docs/HANDOVER.md`. Leave the system running and give the user the address and the test accounts.
+
+Your last message says, in this order: what works and where to open it, what is not finished or not proven, and what only the user can do. Never say "secure" or "ready for production" as a verdict. Say what was tried and what happened.
+
+## Spend tokens where they count
+
+- Build with one agent. Use one subagent for the review, and no other unless the user asks.
+- Read files once. Do not reread what you just wrote.
+- Send long command output to a file and read the end of it.
+- Do not paste code or whole documents into the chat.
+- Small systems get short documents. If `docs/` takes longer to read than the main code, cut it.
