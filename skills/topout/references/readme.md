@@ -4,7 +4,7 @@ It sits in the root of the project and answers one question: how does this syste
 
 Write it in the user's language and keep names of files, tables and commands as they are in the code. Explain a technical word the first time it appears, in half a sentence. The user may have to explain this system to someone else, such as a client, a teacher or a new developer.
 
-Write it from the code, not from the plan. Before writing, open the routes, the database schema, the access checks and the configuration. If the code and `docs/BUILD.md` disagree, the code is right: fix BUILD.md too.
+Write it from the code, not from the plan. Before writing, open the routes, the database schema, the access checks and the configuration. If the code and `docs/BUILD.md` disagree, the code is right: fix BUILD.md too. If the code and `docs/PLAN.md` disagree, that is a fault: correct the code, or tell the user.
 
 1. **What it is.** Two or three sentences, and one screenshot if you have one.
 2. **Run it.** The few commands to start it, the address and the test accounts. Link to `docs/HANDOVER.md` for the server, backups and problems. Do not repeat them here.

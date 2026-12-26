@@ -1,6 +1,6 @@
 <h1 align="center"><img src="assets/cover.png" alt="Night cover: the word TOPOUT as a steel building, and a crane lowers the last beam with a small tree on it"></h1>
 
-<p align="center"><b>Say what system you want. Your coding agent asks first, then builds it, attacks it and hands it over running.</b></p>
+<p align="center"><b>Say what system you want. Your coding agent asks first, agrees a plan with you, then builds it, attacks it and hands it over running.</b></p>
 
 <p align="center">
   <a href="#install"><img src="https://img.shields.io/badge/Claude_Code-plugin-d97757" alt="Claude Code plugin"></a>
@@ -12,11 +12,17 @@
 ```text
 you    Build me a system for our computer engineering department.
 
-agent  Eight short questions first. "Yes to all" works.
+agent  Six short questions first, to choose the architecture. "Yes to all" works.
        1. Who uses it, and what may each of them do?
        2. How many people at the same moment, on the busiest day?
-       3. How is each grade worked out, and who may change the rules?
        ...
+
+agent  Now how each part works.
+       1. How is each grade worked out, and who may change the rules?
+       2. A mistake is found after the results are out. Who may correct it?
+       ...
+
+agent  Here is the full plan. Is this what we follow, or what should change?
 ```
 
 In building, topping out is the day the last beam goes on.
@@ -42,17 +48,18 @@ Then write what you want: "build me a clinic booking system".
 
 ## What it does
 
-1. **Asks** one round of questions: people, load, scope, money, rules, budget, look.
-2. **Decides** the language, database and architecture from your answers, and writes down why. It takes the smallest setup that carries your numbers.
-3. **Designs** a name style, colors and a logo before any screen, and avoids the usual generated look.
-4. **Builds** in slices, with tests for the rules of your business. Each role gets its own menu and first page, and sees only the part it looks after.
-5. **Proves** it: sends hostile requests, puts it under load, looks at the screens, and has a second agent review the code.
-6. **Hands over** a report: how to run it, what was tested, which server to rent, how to back up, and what is not finished.
-7. **Explains** the system in its own README: the architecture with diagrams, one request followed step by step, the data, the rules, and where each part lives in the code.
+1. **Asks** one short round about people, load, scope, money and budget, and chooses the language, database and architecture from your answers. It takes the smallest setup that carries your numbers.
+2. **Asks again**, about how each part works: the steps, the formulas, the limits, and what happens when something goes wrong.
+3. **Plans:** writes the whole system down in plain words, including what it decided for you, and writes no code until you agree.
+4. **Designs** a name style, colors and a logo before any screen, and avoids the usual generated look.
+5. **Builds** in slices, with tests for the rules of your business. Each role gets its own menu and first page, and sees only the part it looks after.
+6. **Proves** it: sends hostile requests, puts it under load, looks at the screens, has a second agent review the code, and goes through the plan line by line.
+7. **Hands over** a report: how to run it, what was tested, which server to rent, how to back up, and what is not finished.
+8. **Explains** the system in its own README: the architecture with diagrams, one request followed step by step, the data, the rules, and where each part lives in the code.
 
 ## One real build
 
-I gave Claude Sonnet that sentence, in Iraqi Arabic, and answered its questions. This is what it built.
+I gave Claude Sonnet that sentence, in Iraqi Arabic, and answered its questions. This is what it built, with an earlier version that asked one round and did not wait on a plan.
 
 ![Grades screen of the department system, in English](assets/grades.png)
 
