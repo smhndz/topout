@@ -7,7 +7,7 @@
     {
       "name": "topout",
       "source": "./",
-      "description": "Describe a system in one sentence. Your agent asks a few questions, picks the stack, asks how each part works, agrees a full plan with you, builds it, attacks it, load tests it and hands over the server spec."
+      "description": "Describe a system in one sentence. Your agent asks a few questions, picks the stack, asks how each part works, finds the best skills on GitHub for it, agrees a full plan with you, builds it, attacks it, load tests it and hands over the server spec."
     }
   ]
 }

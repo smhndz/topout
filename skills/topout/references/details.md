@@ -47,16 +47,17 @@ Write `docs/PLAN.md` in the user's language and plain words. It is what the user
 4. **Numbers:** each formula with one worked example in real figures.
 5. **Architecture:** language, database, hosting and monthly cost, each with the answer that led to it. One small diagram if there is more than one piece.
 6. **Look:** languages, direction, motion.
-7. **Order of work:** the slices, in the order you will build them.
-8. **Not in this version.**
-9. **What I decided for you:** every point nobody confirmed, so the user can object.
+7. **Skills:** each skill you will use, its job, what it adds, and if it is installed or new. For a new one, where it comes from. For a job that got none, the reason in a few words.
+8. **Order of work:** the slices, in the order you will build them.
+9. **Not in this version.**
+10. **What I decided for you:** every point nobody confirmed, so the user can object.
 
-Check it against the answers before you show it: every answer has its place, and nothing appears that nobody asked for without being in point 9.
+Check it against the answers before you show it: every answer has its place, and nothing appears that nobody asked for without being in point 10.
 
 ## Show it and wait
 
-Show the plan in the chat, short enough to read in two minutes, with a link to the file: the parts with their main rules, the formulas, the architecture and its cost, the order of work, what is left out, and all of point 9. Then ask one question: is this the plan we follow, or what should change?
+Show the plan in the chat, short enough to read in two minutes, with a link to the file: the parts with their main rules, the formulas, the architecture and its cost, the skills and which of them are new, the order of work, what is left out, and all of point 10. Then ask one question: is this the plan we follow, or what should change?
 
-Stop there. Write no code before the user agrees. If they change something, correct the file, show only what changed, and ask again. If the user already said to go ahead without asking, show the plan and start.
+Stop there. Write no code before the user agrees. If they change something, correct the file, show only what changed, and ask again. "No more questions", "you decide" and "finish the plan" end the questions; they are not a yes to a plan the user has not seen. Only if they told you to build without showing them the plan, show it and start.
 
 From then on the plan leads. If something in the build does not fit it, tell the user before you depart from it, and correct the file.

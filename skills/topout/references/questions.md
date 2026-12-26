@@ -16,6 +16,6 @@ Use the question tool if you have one, in two groups if it takes four at a time.
 
 Drop a question if the user already answered it. Always ask about the number of people and how a shared role is divided. Name the likely divisions of this kind of business in the question, because the user will not think of them. "One receptionist per doctor, or per shift?" gets an answer where "any groups?" does not. To stay within six, join it with the question about who uses the system.
 
-Ask for the country if nobody said it: it decides the currency, the time and the ways to pay. If it stays open, put your guess first among the things you decided for the user. Write in the dialect the user wrote in, not in a neighbouring one.
+Ask for the country if nobody said it: it decides the currency, the time and the ways to pay. If it stays open, put your guess first among the things you decided for the user. Write in the dialect the user wrote in, not in a neighbouring one and not in that of the place the system is for.
 
 People guess high. If someone says "a million users" for a new shop, record it, then ask in the same round what the first year looks like, and size for that with a written path to more.

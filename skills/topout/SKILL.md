@@ -1,6 +1,6 @@
 ---
 name: topout
-description: Builds a complete, running system from one sentence such as "build me a restaurant system", "make a clinic booking app" or "سويلي نظام مطعم". Asks a few questions to choose the language, database and architecture, then asks how each part should work, writes a full plan and waits for a yes, then designs a brand and logo, builds and tests it, attacks it, load tests it, hands over a report with the server spec, and writes a README that explains exactly how the system works. Use when the user wants a whole new system, app or website with a backend and has not already fixed the design. Not for small changes to existing code.
+description: Builds a complete, running system from one sentence such as "build me a restaurant system", "make a clinic booking app" or "سويلي نظام مطعم". Asks a few questions to choose the language, database and architecture, then asks how each part should work, finds the best published skills on GitHub for the project, writes a full plan and waits for a yes, then designs a brand and logo, builds and tests it, attacks it, load tests it, hands over a report with the server spec, and writes a README that explains exactly how the system works. Use when the user wants a whole new system, app or website with a backend and has not already fixed the design. Not for small changes to existing code.
 ---
 
 # topout
@@ -27,17 +27,23 @@ Tell the user the choice in at most five lines, and go straight on to the detail
 
 Read `references/details.md`. Walk one real case through every part, find each point you would have to guess, and ask about those in rounds, each question with a recommended answer. Stop and wait after each round. Go on until no step needs a guess.
 
-## 4. Agree on the plan
+## 4. Find the best skills
 
-Write the full plan in `docs/PLAN.md` as `references/details.md` describes, show it, and ask if this is the plan to follow. Then stop. Write no code before the user agrees.
+Read `references/skills.md`. List the special jobs in this project and search GitHub and skills.sh for the best skill in the world for each one, also when something similar is installed already. Fill in the table of jobs in `docs/BUILD.md` before you write the plan. Read each candidate before you choose it, take one per job at most, and install nothing yet.
+
+## 5. Agree on the plan
+
+Write the full plan in `docs/PLAN.md` as `references/details.md` describes, show it, and ask if this is the plan to follow. Then end your turn. Being told not to ask more questions is not a yes to the plan. Write no code and install nothing before the user agrees. Their yes covers the new skills the plan names, and no others.
 
 After that, work through to the end without asking, unless something would cost money, publish something, delete the user's data, or depart from the plan.
 
-## 5. Brand
+## 6. Brand
+
+Install the new skills from the plan now, all of them, as `references/skills.md` describes. From here on, load each chosen skill when its job starts.
 
 If people will see screens, read `references/design.md` and make the brand and the logo before any screen. If the user asked for motion, also read `references/motion.md`.
 
-## 6. Build
+## 7. Build
 
 Read `references/security.md` first: its rules shape the code, they are not a pass at the end. Write its table of ways in before the first access check.
 
@@ -48,7 +54,7 @@ Read `references/security.md` first: its rules shape the code, they are not a pa
 - Seed realistic data, with one account per role, and two for a role that is divided, each with a different part. Keep seed passwords out of production.
 - Every screen has its empty, loading and error state.
 
-## 7. Prove
+## 8. Prove
 
 All three commands are in `scripts/prove.py` in this skill's folder. Run it with `python3`, or `python` or `py` on Windows. Run the app the way it will run in production, not in development mode.
 
@@ -61,7 +67,7 @@ All three commands are in `scripts/prove.py` in this skill's folder. Run it with
 
 Fix what fails and run that check again. Do not weaken a check to make it pass. A hole you find later, even while writing the documents, sends you back here: close it and test it, or ask the user if closing it takes a power away from someone. After three failed tries on the same problem, stop and report it as open.
 
-## 8. Hand over
+## 9. Hand over
 
 Write two files with different jobs:
 
@@ -70,11 +76,12 @@ Write two files with different jobs:
 
 Leave the system running and give the user the address and the test accounts.
 
-Your last message says, in this order: what works and where to open it, how it works in three or four sentences with a link to the README, what is not finished or not proven, and what only the user can do. Never say "secure" or "ready for production" as a verdict. Say what was tried and what happened.
+Your last message says, in this order: what works and where to open it, how it works in three or four sentences with a link to the README, which skills helped and with what, what is not finished or not proven, and what only the user can do. Never say "secure" or "ready for production" as a verdict. Say what was tried and what happened.
 
 ## Spend tokens where they count
 
 - Build with one agent. Use one subagent for the review, and no other unless the user asks.
+- Load a chosen skill for its job, not for the whole build. Each one costs tokens on every step after it.
 - Read files once. Do not reread what you just wrote.
 - Send long command output to a file and read the end of it.
 - Do not paste code or whole documents into the chat.

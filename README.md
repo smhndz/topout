@@ -29,7 +29,7 @@ In building, topping out is the day the last beam goes on.
 
 ## Install
 
-Needs Python 3.8 or newer for the checks.
+Needs Python 3.8 or newer for the checks. Searching for new skills also needs Node; without it, topout uses only the skills you have.
 
 **Claude Code**
 
@@ -50,12 +50,13 @@ Then write what you want: "build me a clinic booking system".
 
 1. **Asks** one short round about people, load, scope, money and budget, and chooses the language, database and architecture from your answers. It takes the smallest setup that carries your numbers.
 2. **Asks again**, about how each part works: the steps, the formulas, the limits, and what happens when something goes wrong.
-3. **Plans:** writes the whole system down in plain words, including what it decided for you, and writes no code until you agree.
-4. **Designs** a name style, colors and a logo before any screen, and avoids the usual generated look.
-5. **Builds** in slices, with tests for the rules of your business. Each role gets its own menu and first page, and sees only the part it looks after.
-6. **Proves** it: sends hostile requests, puts it under load, looks at the screens, has a second agent review the code, and goes through the plan line by line.
-7. **Hands over** a report: how to run it, what was tested, which server to rent, how to back up, and what is not finished.
-8. **Explains** the system in its own README: the architecture with diagrams, one request followed step by step, the data, the rules, and where each part lives in the code.
+3. **Finds skills** for the hard parts of this project, such as card payments, screens or the server. It searches GitHub and [skills.sh](https://skills.sh), starts with the makers of each thing, reads the candidates and suggests the best one for each job.
+4. **Plans:** writes the whole system down in plain words, including the skills it wants to use and what it decided for you. It writes no code and installs nothing until you agree. After that it installs those skills and uses each one for its part.
+5. **Designs** a name style, colors and a logo before any screen, and avoids the usual generated look.
+6. **Builds** in slices, with tests for the rules of your business. Each role gets its own menu and first page, and sees only the part it looks after.
+7. **Proves** it: sends hostile requests, puts it under load, looks at the screens, has a second agent review the code, and goes through the plan line by line.
+8. **Hands over** a report: how to run it, what was tested, which server to rent, how to back up, and what is not finished.
+9. **Explains** the system in its own README: the architecture with diagrams, one request followed step by step, the data, the rules, and where each part lives in the code.
 
 ## One real build
 
@@ -80,9 +81,11 @@ The skill's steps for putting the system on a Linux server have not been tried.
 
 The names in the pictures are invented.
 
-A second build, a content and results site, took 15 minutes and $2.09. It also needed corrections afterwards: permissions that were too coarse, and one menu for every role. What I learned from both builds is now in the rules and in the checks. The current version has not been through a complete build yet.
+A second build, a content and results site, took 15 minutes and $2.09. It also needed corrections afterwards: permissions that were too coarse, and one menu for every role. What I learned from both builds is now in the rules and in the checks.
 
-Both builds used one model.
+A third build, a booking site for a photo studio, was the first to ask about the details, wait for a yes to the plan and install a skill, the one Stripe publishes. After the yes it took 21 minutes and $2.47. Payments ran against a stand-in, not against Stripe itself. The search on GitHub for every job was added after that and has been tried up to the plan, not in a complete build.
+
+All three builds used one model.
 
 ## What it checks
 
@@ -101,6 +104,8 @@ It also tries headers, cookies, exposed files, requests from other sites and rep
 
 - "0 got through" covers only what was tried. It is not a security certificate. Have someone review a system that handles money or medical data.
 - The attack and load script only accepts addresses on your own computer or private network.
+- New skills go into the project folder, not into your whole computer, and only the ones named in the plan. They are written by other people and run with your agent's permissions. topout reads them and their safety check first, which lowers the risk but does not remove it.
+- The search words go to GitHub and skills.sh. topout is told to search for the technology and leave out your name and business.
 - It builds new systems. It is not for small changes to existing code.
 - The logo is a starting point. Nobody has checked it against registered trademarks.
 
