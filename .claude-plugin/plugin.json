@@ -1,6 +1,6 @@
 {
   "name": "topout",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Describe a system in one sentence. Your agent asks a few questions, picks the stack, designs the brand, builds it, attacks it, load tests it and hands over the server spec.",
   "author": {
     "name": "smhndz",

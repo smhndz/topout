@@ -36,6 +36,9 @@ Tell the user it is a starting point and that nobody searched trademark register
 ## 4. Screens
 
 - Start with the screen people use most, not the landing page.
+- Each role has its own menu and its own first page. Before the first screen, write in `docs/BUILD.md` for every role: what they open the system for, what waits for them on the first page, the menu in their order and words, and what they never see. Someone who runs things starts from work: unanswered questions, orders to approve, what is late. A customer starts from what concerns them.
+- One menu for everybody, with a few extra buttons for staff, is the lazy version. If two roles have the same menu, there must be a reason. Someone who holds two roles, such as a manager who is also a customer, reaches the personal part from one clearly named item.
+- People who manage see at the top of every page which role they are in and which part they look after.
 - Every screen has one main thing. Make it clearly the largest. Avoid rows of equal cards.
 - Phones first for customers. Touch targets at least 44 px. No sideways scrolling.
 - Line icons from one set. No emoji as icons.

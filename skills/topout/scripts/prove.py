@@ -121,7 +121,14 @@ def prepared(check, sessions):
         raise Problem("%r uses an unknown actor: %s" % (check.get("name", check["path"]), check["as"]))
     headers = dict(sessions.get(check.get("as"), {}), **check.get("headers", {}))
     body = None
-    if "json" in check:
+    if "file" in check:  # sent as a browser sends an upload form
+        mark, given = "topout%012x" % random.randrange(16 ** 12), check["file"]
+        parts = ['--%s\r\nContent-Disposition: form-data; name="%s"\r\n\r\n%s\r\n' % (mark, k, v) for k, v in check.get("form", {}).items()]
+        parts.append('--%s\r\nContent-Disposition: form-data; name="%s"; filename="%s"\r\nContent-Type: %s\r\n\r\n%s\r\n--%s--\r\n' % (
+            mark, given["field"], given["name"], given.get("type", "application/octet-stream"), given["content"], mark))
+        headers["Content-Type"] = "multipart/form-data; boundary=" + mark
+        body = "".join(parts).encode("utf-8")
+    elif "json" in check:
         headers.setdefault("Content-Type", "application/json")
         body = json.dumps(check["json"])
     elif "form" in check:
@@ -184,7 +191,7 @@ def walk(site, config, chain, sessions):
             if text not in reply.body:
                 return "%s: the answer lacks %r" % (where, text)
         for text in step.get("expect_missing", []):
-            if text in reply.body:
+            if text in reply.body or text in reply.get("location"):
                 return "%s: the answer contains %r" % (where, text)
         for name, pattern in step.get("save", {}).items():
             found = re.search(pattern, reply.body)
@@ -229,9 +236,67 @@ def uncovered(config):
                 missing.append("%s: no check or chain shows that it is closed" % full)
     for c in checks + chains:
         for name in c.get("covers", []):
-            if name not in ids:
+            if name.startswith("risk/"):
+                if name[5:] not in RISKS:
+                    missing.append("%r covers %s, which is not a known risk" % (c.get("name", c.get("path")), name))
+            elif name not in ids:
                 missing.append("%r covers %s, which is not in the list" % (c.get("name", c.get("path")), name))
     return missing
+
+
+# ---------- known risks ----------
+
+# Every system is asked about each of these. A check names it in covers as "risk/<id>",
+# or the config says in not_here why it cannot happen in this system.
+RISKS = {
+    "strangers-record": "someone opens or changes a record of another person by its number",
+    "extra-field": "a request carries a field it should not, such as role, owner, price or status",
+    "hidden-data": "an answer, list, search or export holds fields or records this person may not see",
+    "stored-script": "text with HTML in it is saved by one person and runs in the browser of another",
+    "step-order": "a step is skipped, repeated or done after the record was closed",
+    "bad-amount": "a zero, negative, huge, fractional or non-numeric amount",
+    "double-submit": "the same request arrives twice, or many times at once",
+    "last-one": "two people take the last item, seat, vote or place at the same moment",
+    "disabled-account": "a session goes on after the account was disabled or lost its role",
+    "password-change": "old sessions go on after the password was changed or reset",
+    "reset-link": "a reset or invitation link is guessed, used twice, used late or sent to another address",
+    "upload": "a file of another type, too large, or opened by someone who may not",
+    "redirect": "a link on this site sends the visitor to an address someone else chose",
+    "server-fetch": "the server opens an address the user typed and reaches the private network",
+    "spreadsheet": "an exported cell starts with = + - or @ and runs as a formula",
+    "outside-message": "a webhook or payment notice is forged or played again",
+    "live-updates": "a live connection sends events of other people, or goes on after logout",
+    "flood": "a very large body, page size or number of messages",
+}
+
+
+def unanswered(config):
+    """The known risks that no check tries and no reason rules out."""
+    reasons = config.get("not_here", {})
+    covered = {name for c in config.get("checks", []) + config.get("chains", []) for name in c.get("covers", [])}
+    missing = ["%s: %s" % (k, text) for k, text in RISKS.items()
+               if "risk/" + k not in covered and len(str(reasons.get(k, ""))) <= 10]
+    return missing + ["not_here names %s, which is not a known risk" % k for k in reasons if k not in RISKS]
+
+
+def ended(site, config):
+    """Log in, log out, and use the old session once more. Return what went wrong, or an empty string."""
+    login, actors = config["login"], config.get("actors", {})
+    out = login.get("logout")
+    if isinstance(out, str) and len(out) > 10:
+        return ""
+    if not isinstance(out, dict) or not out.get("path") or not out.get("page"):
+        return 'add "logout": {"path": ..., "page": a page that needs a login} to login, or the reason there is none'
+    name = next(iter(actors))
+    old = log_in(site, dict(config, actors={name: actors[name]}))[0][name]
+    before = site.ask("GET", out["page"], old)
+    if not 200 <= before.status < 300:
+        return "%s answered %d while logged in" % (out["page"], before.status)
+    reply = site.ask(out.get("method", "POST").upper(), out["path"], dict(old, **{"Content-Type": "application/x-www-form-urlencoded"}), "")
+    if reply.status >= 400:
+        return "logout answered %d" % reply.status
+    after = site.ask("GET", out["page"], old)
+    return "the old session still opens %s" % out["page"] if 200 <= after.status < 300 else ""
 
 
 # ---------- attack ----------
@@ -281,6 +346,11 @@ def attack(config):
         request = prepared(check, sessions)
         name = check.get("name") or "%s %s" % request[:2]
         times = check.get("parallel", 1)
+        if request[0] != "GET" and "Cookie" in request[2] and all(s < 400 for s in check["expect"]):
+            # sent first: if this is refused and the real one then works, the origin made the difference
+            foreign = site.ask(request[0], request[1], dict(request[2], Origin="https://evil.example", **{"Sec-Fetch-Site": "cross-site"}), request[3])
+            note(400 <= foreign.status < 500, "Another site cannot send: %s" % name,
+                 "a request from https://evil.example was answered %d" % foreign.status)
         if times > 1:
             gate = threading.Barrier(times)
 
@@ -300,7 +370,7 @@ def attack(config):
             if reply.status not in allowed:
                 wrong = wrong or "answered %d, expected %s: %s" % (reply.status, check["expect"], reply.body[:120])
             for text in check.get("expect_missing", []):
-                if text in reply.body:
+                if text in reply.body or text in reply.get("location"):
                     wrong = wrong or "the answer contains %r" % text
             for text in check.get("expect_text", []):
                 if text not in reply.body:
@@ -322,9 +392,14 @@ def attack(config):
         note(not wrong, "Detour: %s" % chain["name"], wrong)
     for gap in uncovered(config):
         note(False, "Ways in: %s" % gap)
+    for gap in unanswered(config):
+        note(False, "Not tried: %s" % gap)
 
     login = config.get("login")
     if login:
+        if sessions:
+            wrong = ended(site, config)
+            note(not wrong, "Logout ends the session on the server", wrong)
         reply = site.ask("POST", login["path"], {"Content-Type": "application/json"}, '{"broken":')
         note(reply.status < 500 and not LEAKS.search(reply.body), "Broken JSON gets a calm answer",
              "answered %d: %s" % (reply.status, reply.body[:120]))

@@ -37,16 +37,16 @@ Read `references/security.md` first: its rules shape the code, they are not a pa
 - After each slice run the tests. Test the rules of the business, such as totals, stock, opening hours and who may do what, not that a button exists.
 - Rules the owner may change, such as limits, percentages and fees, live on a settings screen for the right role, not in the code. A result that was already released or paid keeps the rules it was made with.
 - Pin dependency versions from what the package manager really installs. Never write a version from memory.
-- Seed realistic data, with one account per role. Keep seed passwords out of production.
+- Seed realistic data, with one account per role, and two for a role that is divided, each with a different part. Keep seed passwords out of production.
 - Every screen has its empty, loading and error state.
 
 ## 5. Prove
 
 All three commands are in `scripts/prove.py` in this skill's folder. Run it with `python3`, or `python` or `py` on Windows. Run the app the way it will run in production, not in development mode.
 
-1. **Attack:** write `docs/attack.json` as described in `references/security.md`, then `prove.py attack docs/attack.json`. It fails until every way in from the table has a check or a chain. Do not shorten the table to make it pass.
+1. **Attack:** write `docs/attack.json` as described in `references/security.md`, then `prove.py attack docs/attack.json`. It fails until every way in from the table has a check or a chain, and every known risk has a check or a true reason why it cannot happen here. Do not shorten the table or invent a reason to make it pass.
 2. **Load:** `prove.py load docs/attack.json --users <peak from the answers> --pid <server process>`. Then again with twice the users.
-3. **Look:** `prove.py look <folder with the frontend>`, then open the main screens at 1280 and 390 wide, take screenshots if you can, and look at them. Check the widest table with real rows: no column may be cut off.
+3. **Look:** `prove.py look <folder with the frontend>`, then open the main screens as each role at 1280 and 390 wide, take screenshots if you can, and look at them. Check the widest table with real rows: no column may be cut off. Put the first pages of the roles side by side: if they look the same, the menus are not done.
 4. **Fresh eyes:** give one subagent the list in `references/security.md` under "For the reviewer", the project path and nothing about how you built it. If there are no subagents, do it yourself after rereading the code.
 
 Fix what fails and run that check again. Do not weaken a check to make it pass. A hole you find later, even while writing the documents, sends you back here: close it and test it, or ask the user if closing it takes a power away from someone. After three failed tries on the same problem, stop and report it as open.
