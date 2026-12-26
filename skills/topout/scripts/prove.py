@@ -130,6 +130,110 @@ def prepared(check, sessions):
     return check.get("method", "GET").upper(), check["path"], headers, body
 
 
+# ---------- ways in ----------
+
+def filled(value, saved):
+    """Put saved values in place of {name}, anywhere in a step."""
+    if isinstance(value, str):
+        return re.sub(r"\{(\w+)\}", lambda m: saved.get(m.group(1), m.group()), value)
+    if isinstance(value, list):
+        return [filled(v, saved) for v in value]
+    if isinstance(value, dict):
+        return {filled(k, saved): filled(v, saved) for k, v in value.items()}
+    return value
+
+
+def refuses(step):
+    return bool(step.get("expect")) and all(400 <= s < 500 for s in step["expect"])
+
+
+def walk(site, config, chain, sessions):
+    """Take the steps of one detour in order. Return what went wrong, or an empty string."""
+    sessions, saved = dict(sessions), {"run": "%06x" % random.randrange(16 ** 6)}
+    steps = chain.get("steps", [])
+    if not any(refuses(s) or s.get("expect_text") or s.get("expect_missing") for s in steps):
+        return "no step shows that it stops: expect a refusal, or a warning in expect_text"
+    for number, step in enumerate(steps, 1):
+        step = filled(step, saved)
+        where = "step %d" % number
+        if "login" in step:
+            who = step["login"]
+            headers, body = login_request(config["login"], who["user"], who["password"])
+            reply = site.ask("POST", config["login"]["path"], headers, body)
+            cookies = reply.all("set-cookie")
+            if reply.status < 400 and config["login"].get("token"):
+                value = json.loads(reply.body)
+                for key in config["login"]["token"].split("."):
+                    value = value[key]
+                sessions[who["as"]] = {"Authorization": "Bearer %s" % value}
+            elif reply.status < 400 and cookies:
+                sessions[who["as"]] = {"Cookie": "; ".join(c.split(";")[0] for c in cookies)}
+            elif not step.get("expect"):
+                return "%s: %s could not log in (%d)" % (where, who["user"], reply.status)
+        else:
+            if "expect" not in step:
+                raise Problem("%r, %s needs expect" % (chain["name"], where))
+            reply = site.ask(*prepared(step, sessions))
+            fresh = [c.split(";")[0] for c in reply.all("set-cookie")]
+            if fresh and "Cookie" in sessions.get(step.get("as"), {}):  # a new session id, as after a password change
+                jar = dict(c.split("=", 1) for c in sessions[step["as"]]["Cookie"].split("; ") + fresh if "=" in c)
+                sessions[step["as"]] = {"Cookie": "; ".join("%s=%s" % c for c in jar.items())}
+        if step.get("expect") and reply.status not in step["expect"]:
+            return "%s answered %d, expected %s: %s" % (where, reply.status, step["expect"], reply.body[:120])
+        for text in step.get("expect_text", []):
+            if text not in reply.body:
+                return "%s: the answer lacks %r" % (where, text)
+        for text in step.get("expect_missing", []):
+            if text in reply.body:
+                return "%s: the answer contains %r" % (where, text)
+        for name, pattern in step.get("save", {}).items():
+            found = re.search(pattern, reply.body)
+            if not found:
+                return "%s: nothing to save as %s" % (where, name)
+            saved[name] = found.group(1)
+    return ""
+
+
+def uncovered(config):
+    """What the table of ways in promises but no check tries."""
+    guarded = config.get("guarded")
+    if isinstance(guarded, str) and len(guarded) > 10:
+        return []
+    if not guarded or not isinstance(guarded, list):
+        return ["there is no guarded list: name the actions that matter most and the ways in, or give the reason there are none"]
+    actors, missing = config.get("actors", {}), []
+    roles = {a.get("role") for a in actors.values()}
+    if None in roles:
+        return ["every actor needs a role"]
+    checks, chains = config.get("checks", []), config.get("chains", [])
+    ids = set()
+    for action in guarded:
+        name, may = action["id"], set(action["may"])
+        ids.add(name)
+        for role in sorted(may - roles):
+            missing.append("%s: no actor has the role %s" % (name, role))
+        for role in sorted(roles - may):
+            if not any(name in c.get("covers", []) and refuses(c) and actors.get(c.get("as"), {}).get("role") == role for c in checks):
+                missing.append("%s: no check shows that %s is refused" % (name, role))
+        if not action.get("ways"):
+            missing.append("%s: no way in is listed" % name)
+        for way in action.get("ways", []):
+            full = "%s/%s" % (name, way["id"])
+            ids.add(full)
+            covering = [c for c in checks + chains if full in c.get("covers", [])]
+            if way.get("flagged"):
+                # It cannot be prevented, so the warning itself has to be seen.
+                if not any(c.get("expect_text") or any(s.get("expect_text") for s in c.get("steps", [])) for c in covering):
+                    missing.append("%s: flagged, but nothing checks that the warning appears" % full)
+            elif not any(refuses(c) or c.get("max_ok") or any(refuses(s) for s in c.get("steps", [])) for c in covering):
+                missing.append("%s: no check or chain shows that it is closed" % full)
+    for c in checks + chains:
+        for name in c.get("covers", []):
+            if name not in ids:
+                missing.append("%r covers %s, which is not in the list" % (c.get("name", c.get("path")), name))
+    return missing
+
+
 # ---------- attack ----------
 
 HIDDEN = {
@@ -213,6 +317,12 @@ def attack(config):
             if open_to in ("https://evil.example", "null") and "true" in foreign.get("access-control-allow-credentials"):
                 note(False, "%s is closed to foreign sites" % request[1], "it lets https://evil.example read the answer")
 
+    for chain in config.get("chains", []):
+        wrong = walk(site, config, chain, sessions)
+        note(not wrong, "Detour: %s" % chain["name"], wrong)
+    for gap in uncovered(config):
+        note(False, "Ways in: %s" % gap)
+
     login = config.get("login")
     if login:
         reply = site.ask("POST", login["path"], {"Content-Type": "application/json"}, '{"broken":')
@@ -230,7 +340,7 @@ def attack(config):
     unproven = [a for a in sessions if a not in proven]
     for actor in unproven:
         note(False, "%s can do something" % actor, "add a check that must succeed, or a broken login looks safe")
-    print("\n%d checks, %d broken. This covers only what was tried." % (len(results), results.count(False)))
+    print("\n%d checks, %d broken. This covers only what was tried, not a way in that nobody listed." % (len(results), results.count(False)))
     if not checks:
         print("There are no checks of your own yet, so permissions and business rules were NOT tested.")
         return 1

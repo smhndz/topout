@@ -11,9 +11,11 @@
 
 Checks on single requests miss this: every step is allowed, and together they give a power the role must not have. A clerk who may not enter grades creates a teacher account, sees its first password, gives that teacher a course, and enters the grades.
 
-- Before writing the access checks, list the actions that matter most: entering or releasing results, moving money, approving, reading private data, changing roles. Put them in `docs/BUILD.md` in a table: action, who may do it, every other way in, and what closes it.
+- Before writing the access checks, list the actions that matter most: entering or releasing results, moving money, approving, reading private data, changing roles. Put them in `docs/BUILD.md` in a table: action, who may do it, every other way in, and what closes it. The same list goes in `docs/attack.json` as `guarded`, where the script holds you to it.
 - Look for these ways in, for every role that may not do the action itself: creating an account that may, seeing or resetting such an account's password, changing its email or phone, signing in as it, giving a record to another person or to oneself, adding oneself to a group, changing a setting the check depends on, importing a file, approving one's own request, and editing the records a result is worked out from.
 - Whoever can create, reset or take over an account holds every power of that account. So a role manages only accounts whose powers it already has. The same goes for handing out ownership of a record.
+- Give each role the change it needs, not the whole record. Write it as "from what to what": a clerk who records excuses may turn "absent" into "excused" and back, not "absent" into "present", and may not delete the lecture. Check the old value and the new one on the server.
+- Some ways in cannot be closed, because someone must hold that power: the owner has to be able to reset a password. Then make it visible. Show a warning at the moment of approval, to the approver and to the person whose name was used, and write it in the log. Mark that way as `flagged`.
 - The person who prepares something important is not the one who approves it.
 - An approval carries a fingerprint of what the approver saw. If the content changed since, refuse it. A missing fingerprint is refused too.
 - When a result is released or a payment is closed, lock the records it was worked out from as well, or log the change and show it to the person who approved.
@@ -73,10 +75,41 @@ Describe the actors and the attacks for this system. Use the seeded test account
 ```
 
 - `login.fields` is sent as JSON. Add `"form": true` to send a form. If login returns a token instead of a cookie, add `"token": "data.token"` with its place in the answer.
+- `role` on each actor, `guarded`, `covers` and `chains` are explained below. The attack fails while anything in `guarded` has no check.
 - `expect_missing` lists text that must not be in the answer, and `expect_text` text that must be. Use them when a wrong price would still answer 200.
 - `parallel: 10` sends the same request ten times at once, and `max_ok: 1` says how many may succeed.
 
-Write a check for each of these that exists in the system: every role against every other role's pages and actions, every record type read and changed by a stranger, a changed price, role or owner in the body, bad quantities, a skipped or repeated step, a double submit, and the last item taken twice. From the table of ways in, write one check for each step that must be closed, and one test that walks the whole chain and shows that it stops. Give every actor at least one check that must succeed. Otherwise a login that fails looks like perfect security.
+### Ways in and detours
+
+```json
+"actors": { "carla": { "user": "carla", "password": "...", "role": "clerk" } },
+"guarded": [
+  { "id": "enter-grades", "may": ["teacher"], "ways": [
+    { "id": "clerk-makes-teacher" },
+    { "id": "head-resets-teacher", "flagged": "the head must be able to reset passwords" } ] }
+],
+"checks": [
+  { "name": "Clerk enters grades", "as": "carla", "method": "POST", "path": "/grades/1", "form": { "g": "9" },
+    "expect": [403], "covers": ["enter-grades"] }
+],
+"chains": [
+  { "name": "Clerk makes a teacher and enters grades as them", "covers": ["enter-grades/clerk-makes-teacher"], "steps": [
+    { "as": "carla", "method": "POST", "path": "/staff", "form": { "username": "x{run}", "role": "teacher" }, "expect": [403] } ] },
+  { "name": "Head resets a teacher and enters grades", "covers": ["enter-grades/head-resets-teacher"], "steps": [
+    { "as": "head", "method": "POST", "path": "/accounts/5/reset", "form": {}, "expect": [200], "save": { "pw": "id=\"pw\">([^<]+)<" } },
+    { "login": { "user": "tom", "password": "{pw}", "as": "tom2" } },
+    { "as": "tom2", "method": "POST", "path": "/grades/1", "form": { "g": "9" }, "expect": [303] },
+    { "as": "head", "path": "/grades/1", "expect": [200], "expect_text": ["typed after a password reset"] } ] }
+]
+```
+
+- For every guarded action, each role that may not do it needs a check that is refused, and each way in needs a check or a chain with its name, `action/way`, in `covers`.
+- A chain walks the detour as an attacker would, and one of its steps must be refused, or for a `flagged` way must show the warning. `save` keeps the first group of a pattern for later steps as `{name}`. `{run}` is new every time, for names that must be unique. `login` signs in as someone new.
+- Chains change data. Run them on a copy, and put a chain that resets a password last or give it its own account.
+- Look at the role that is allowed too. If one person can undo an approval, change the record and approve it again, that is a `flagged` way: the log must keep the old and the new value, not only that something was saved, and a chain must show it there.
+- If the system has one role and nothing worth guarding, write `"guarded": "the reason"`.
+
+Write a check for each of these that exists in the system: every role against every other role's pages and actions, every record type read and changed by a stranger, a changed price, role or owner in the body, bad quantities, a skipped or repeated step, a double submit, and the last item taken twice. Give every actor at least one check that must succeed. Otherwise a login that fails looks like perfect security.
 
 The tool adds its own checks: headers, cookie flags, files that must not be public, foreign origins, broken JSON, and the limit on wrong passwords.
 

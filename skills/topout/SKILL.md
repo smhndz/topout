@@ -44,7 +44,7 @@ Read `references/security.md` first: its rules shape the code, they are not a pa
 
 All three commands are in `scripts/prove.py` in this skill's folder. Run it with `python3`, or `python` or `py` on Windows. Run the app the way it will run in production, not in development mode.
 
-1. **Attack:** write `docs/attack.json` as described in `references/security.md`, then `prove.py attack docs/attack.json`.
+1. **Attack:** write `docs/attack.json` as described in `references/security.md`, then `prove.py attack docs/attack.json`. It fails until every way in from the table has a check or a chain. Do not shorten the table to make it pass.
 2. **Load:** `prove.py load docs/attack.json --users <peak from the answers> --pid <server process>`. Then again with twice the users.
 3. **Look:** `prove.py look <folder with the frontend>`, then open the main screens at 1280 and 390 wide, take screenshots if you can, and look at them. Check the widest table with real rows: no column may be cut off.
 4. **Fresh eyes:** give one subagent the list in `references/security.md` under "For the reviewer", the project path and nothing about how you built it. If there are no subagents, do it yourself after rereading the code.
