@@ -1,5 +1,6 @@
 {
   "name": "topout",
+  "description": "Builds a whole system from one sentence.",
   "owner": {
     "name": "smhndz"
   },

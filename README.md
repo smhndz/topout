@@ -3,7 +3,7 @@
 <p align="center"><b>Say what system you want. Your coding agent asks first, agrees a plan with you, then builds it, attacks it and hands it over running.</b></p>
 
 <p align="center">
-  <a href="#install"><img src="https://img.shields.io/badge/Claude_Code-plugin-d97757" alt="Claude Code plugin"></a>
+  <a href="#install"><img src="https://img.shields.io/badge/works_in-Claude_Code_%7C_Codex_%7C_Antigravity_%7C_Copilot_%7C_OpenCode_%7C_Pi-d97757" alt="Works in Claude Code, Codex, Antigravity, Copilot, OpenCode and Pi"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2f6feb" alt="License: MIT"></a>
 </p>
 
@@ -38,13 +38,68 @@ Needs Python 3.8 or newer for the checks. Searching for new skills also needs No
 /plugin install topout@topout
 ```
 
-**Codex and other agents** (not tested in Codex yet)
+**Codex**
+
+```bash
+codex plugin marketplace add smhndz/topout
+codex plugin add topout@topout
+```
+
+**Cursor**
+
+```bash
+git clone https://github.com/smhndz/topout "$HOME/.cursor/plugins/local/topout"
+```
+
+Then reload the window.
+
+**Antigravity CLI**
+
+```bash
+agy plugin install https://github.com/smhndz/topout
+```
+
+**GitHub Copilot CLI**
+
+```bash
+copilot plugin marketplace add smhndz/topout
+copilot plugin install topout@topout
+```
+
+**OpenCode 2**
+
+```bash
+opencode plugin add github:smhndz/topout
+```
+
+**OpenCode 1**  
+In `opencode.json`:
+
+```json
+{ "plugin": ["topout@git+https://github.com/smhndz/topout.git"] }
+```
+
+**Pi**
+
+```bash
+pi install git:github.com/smhndz/topout
+```
+
+**Gemini CLI**
+
+```bash
+gemini extensions install https://github.com/smhndz/topout
+```
+
+**Windsurf, Kimi Code and others**
 
 ```bash
 npx skills add smhndz/topout
 ```
 
 Then write what you want: "build me a clinic booking system".
+
+I have only built a whole system in Claude Code. In Codex, Copilot CLI, Antigravity CLI, OpenCode, Pi and Gemini CLI I checked, on Windows, that it installs and that the agent is offered the skill. Cursor and the others are not tried yet.
 
 ## What it does
 

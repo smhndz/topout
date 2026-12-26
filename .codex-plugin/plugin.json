@@ -1,0 +1,42 @@
+{
+  "name": "topout",
+  "version": "0.7.0",
+  "description": "Describe a system in one sentence. Your agent asks a few questions, picks the stack, asks how each part works, finds the best skills on GitHub for it, agrees a full plan with you, builds it, attacks it, load tests it and hands over the server spec.",
+  "author": {
+    "name": "smhndz",
+    "url": "https://github.com/smhndz"
+  },
+  "homepage": "https://github.com/smhndz/topout",
+  "repository": "https://github.com/smhndz/topout",
+  "license": "MIT",
+  "keywords": [
+    "architecture",
+    "full-stack",
+    "planning",
+    "load-testing"
+  ],
+  "skills": "./skills/",
+  "hooks": {},
+  "interface": {
+    "displayName": "Topout",
+    "shortDescription": "Builds a whole system from one sentence",
+    "longDescription": "Describe a system in one sentence. Topout asks how each part should work, picks the stack, agrees a plan with you, builds it, attacks and load tests it, and hands over the server spec.",
+    "developerName": "smhndz",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Build me a clinic booking system.",
+      "I need a system to manage a small shop."
+    ],
+    "websiteURL": "https://github.com/smhndz/topout",
+    "supportURL": "https://github.com/smhndz/topout/issues",
+    "brandColor": "#FF6536",
+    "composerIcon": "./assets/icon.svg",
+    "logo": "./assets/icon.svg",
+    "screenshots": []
+  }
+}

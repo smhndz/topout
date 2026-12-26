@@ -106,10 +106,10 @@ Do not install before that yes. After it, install all of them without asking aga
 ## 5. Install into the project
 
 ```bash
-npx -y skills add OWNER/REPO --skill SKILL --agent claude-code --copy --audit -y
+npx -y skills add OWNER/REPO --skill SKILL --agent AGENT --copy --audit -y
 ```
 
-Run it in the project folder, with the name of the agent you are. Never use `-g`, `--all` or `--bypass-audit`: the first two reach beyond this project and this skill, the last one turns off the safety check.
+Run it in the project folder. AGENT is the program you run in: `claude-code`, `codex`, `cursor`, `antigravity-cli`, `github-copilot`, `opencode`, `pi`, `gemini-cli` or another name from its list. Never use `-g`, `--all` or `--bypass-audit`: the first two reach beyond this project and this skill, the last one turns off the safety check.
 
 Read the security table it prints. If it shows a warning that was not in the plan the user agreed to, remove the skill with `npx -y skills remove SKILL -y` and tell the user. No table means nobody checked it: say that too. Compare the installed `SKILL.md` with what you read, and read any script before you run it.
 

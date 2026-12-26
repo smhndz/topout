@@ -42,7 +42,9 @@
 
 ## التثبيت
 
-تحتاج Python 3.8 أو أحدث، وتحتاج Node إذا أردت البحث عن مهارات جديدة. في Claude Code:
+تحتاج Python 3.8 أو أحدث، وتحتاج Node إذا أردت البحث عن مهارات جديدة.
+
+**Claude Code**
 
 </div>
 
@@ -53,7 +55,92 @@
 
 <div dir="rtl">
 
-في Codex وغيره (لم أجربها هناك بعد):
+**Codex**
+
+</div>
+
+```bash
+codex plugin marketplace add smhndz/topout
+codex plugin add topout@topout
+```
+
+<div dir="rtl">
+
+**Cursor**
+
+</div>
+
+```bash
+git clone https://github.com/smhndz/topout "$HOME/.cursor/plugins/local/topout"
+```
+
+<div dir="rtl">
+
+ثم أعد تحميل النافذة.
+
+**Antigravity CLI**
+
+</div>
+
+```bash
+agy plugin install https://github.com/smhndz/topout
+```
+
+<div dir="rtl">
+
+**GitHub Copilot CLI**
+
+</div>
+
+```bash
+copilot plugin marketplace add smhndz/topout
+copilot plugin install topout@topout
+```
+
+<div dir="rtl">
+
+**OpenCode 2**
+
+</div>
+
+```bash
+opencode plugin add github:smhndz/topout
+```
+
+<div dir="rtl">
+
+**OpenCode 1**  
+في ملف `opencode.json`:
+
+</div>
+
+```json
+{ "plugin": ["topout@git+https://github.com/smhndz/topout.git"] }
+```
+
+<div dir="rtl">
+
+**Pi**
+
+</div>
+
+```bash
+pi install git:github.com/smhndz/topout
+```
+
+<div dir="rtl">
+
+**Gemini CLI**
+
+</div>
+
+```bash
+gemini extensions install https://github.com/smhndz/topout
+```
+
+<div dir="rtl">
+
+**Windsurf و Kimi Code وغيرها**
 
 </div>
 
@@ -62,6 +149,10 @@ npx skills add smhndz/topout
 ```
 
 <div dir="rtl">
+
+بعدها اكتب ما تريد، مثل "سويلي نظام حجز لعيادة".
+
+بناء نظام كامل جرّبته في Claude Code فقط. في Codex و Copilot CLI و Antigravity CLI و OpenCode و Pi و Gemini CLI تأكدت، على ويندوز، من أنها تُثبَّت وأن المساعد يراها. لم تُجرَّب في Cursor والبقية بعد.
 
 عدم نجاح أي محاولة يخص ما جُرّب فقط، وليس شهادة أمان. إذا كان نظامك فيه أموال أو بيانات طبية، فليراجعه مختص. التفاصيل في [النسخة الإنكليزية](README.md)، ومصادر أفكار التصميم في [CREDITS.md](CREDITS.md). الرخصة MIT.
 
